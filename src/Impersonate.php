@@ -92,18 +92,18 @@ final class Impersonate
     }
 
     /**
-     * Callback of the **list_row_actions** filter: add the impersonation link to a row of the contacts
+     * Callback of the **list_row_actions** filter: add the impersonation action to a row of the contacts
      * list, if the current user may act as the contact of that row.
      *
-     * The link is only a convenience. start.php checks everything again, because the list is not the
+     * The action is only a convenience. start.php checks everything again, because the list is not the
      * only way a request can reach it.
-     * @param string $actions The HTML of the actions the row has so far.
+     * @param array<int,array<string,mixed>> $actions The actions the row has so far.
      * @param string $listId The list the row belongs to.
      * @param array<string,mixed> $row The data of the row.
-     * @return string
+     * @return array<int,array<string,mixed>>
      * @throws \Admidio\Infrastructure\Exception
      */
-    public static function addContactsAction(string $actions, string $listId, array $row): string
+    public static function addContactsAction(array $actions, string $listId, array $row): array
     {
         global $gCurrentUser, $gCurrentUserUUID, $gCurrentSession, $gL10n;
 
@@ -120,17 +120,18 @@ final class Impersonate
         $plugin = PluginRegistry::get(self::PLUGIN_ID);
         $name = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
 
-        // messageBox() puts the message into the dialog as HTML, so the name is encoded once for that
-        // and the whole message once more for the attribute it travels in.
-        $message = $gL10n->get('PLG_IMPERSONATE_CONFIRM', array(SecurityUtils::encodeHTML($name)));
-        $onConfirm = 'redirectPost(\'' . $plugin->getUrl('start.php') . '\', {adm_csrf_token: \''
-            . $gCurrentSession->getCsrfToken() . '\', user_uuid: \'' . $targetUuid . '\'})';
+        // messageBox() puts the message into the dialog as HTML, so the name is encoded once for that;
+        // the list template encodes the whole message once more for the attribute it travels in.
+        $actions[] = array(
+            'id' => self::PLUGIN_ID . '_start',
+            'dataMessage' => $gL10n->get('PLG_IMPERSONATE_CONFIRM', array(SecurityUtils::encodeHTML($name))),
+            'dataHref' => 'redirectPost(\'' . $plugin->getUrl('start.php') . '\', {adm_csrf_token: \''
+                . $gCurrentSession->getCsrfToken() . '\', user_uuid: \'' . $targetUuid . '\'})',
+            'icon' => 'bi bi-incognito',
+            'tooltip' => $gL10n->get('PLG_IMPERSONATE_ACTION', array($name))
+        );
 
-        return $actions . '
-            <a class="admidio-icon-link admidio-messagebox" href="javascript:void(0);" data-buttons="yes-no"
-                data-message="' . SecurityUtils::encodeHTML($message) . '"
-                data-href="' . SecurityUtils::encodeHTML($onConfirm) . '">
-                <i class="bi bi-incognito" data-bs-toggle="tooltip" title="' . SecurityUtils::encodeHTML($gL10n->get('PLG_IMPERSONATE_ACTION', array($name))) . '"></i></a>';
+        return $actions;
     }
 
     /**
