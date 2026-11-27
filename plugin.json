@@ -1,7 +1,8 @@
 {
+    "id": "impersonate",
     "name": "PLG_IMPERSONATE_NAME",
     "description": "PLG_IMPERSONATE_DESCRIPTION",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "author": "Reinhold Kainhofer",
     "url": "https://github.com/kainhofer/admidio-impersonate/",
     "icon": "bi-incognito",
