@@ -14,10 +14,11 @@ use AdmidioPlugin\Impersonate\Service\ImpersonationService;
 /**
  * What the plugin contributes to Admidio, as hook callbacks.
  *
- * Two contributions are always there: the preferences panel and the link in the contacts list. The
- * others only exist while the current session is an impersonation, so that an installation in which
- * nobody impersonates anybody pays nothing for them - the **translation_text** filter in particular
- * runs for every text of every page once somebody listens to it.
+ * Three contributions are always there: the preferences panel, the link in the contacts list and the
+ * button on the profile page. The others only exist while the current session is an impersonation,
+ * so that an installation in which nobody impersonates anybody pays nothing for them - the
+ * **translation_text** filter in particular runs for every text of every page once somebody listens
+ * to it.
  *
  * @copyright The Admidio Team
  * @see https://www.admidio.org/
@@ -79,6 +80,7 @@ final class Impersonate
         );
 
         Hooks::addFilter('list_row_actions', array(self::class, 'addContactsAction'), Hooks::DEFAULT_PRIORITY, 3, self::PLUGIN_ID);
+        Hooks::addAction('page_before_render', array(self::class, 'addProfileAction'), Hooks::DEFAULT_PRIORITY, 1, self::PLUGIN_ID);
 
         // An impersonation that has run out, or whose session is gone, ends here - before anything
         // else of this request runs in the name of the impersonated user.
@@ -132,6 +134,62 @@ final class Impersonate
         );
 
         return $actions;
+    }
+
+    /**
+     * Callback of the **page_before_render** action: add the impersonation button to the functions
+     * below the headline of a profile, if the current user may act as the user of that profile.
+     *
+     * The functions menu only knows plain links, but the impersonation has to be confirmed and is
+     * started by a POST with the CSRF token. So the button is turned into a confirmation dialog in the
+     * browser, the same way the profile page does it with its two-factor button. Like the action in the
+     * contacts list it is only a convenience: start.php checks everything again.
+     * @param PagePresenter $page The page that is about to be rendered.
+     * @return void
+     * @throws \Admidio\Infrastructure\Exception
+     */
+    public static function addProfileAction(PagePresenter $page): void
+    {
+        global $gDb, $gProfileFields, $gCurrentUser, $gCurrentSession, $gL10n;
+
+        // Without user_uuid the profile is the current user's own one.
+        if ($page->getHtmlID() !== 'adm_profile' || !isset($_GET['user_uuid'])
+            || ImpersonationService::getState() !== null || !ImpersonationService::mayImpersonate($gCurrentUser)) {
+            return;
+        }
+
+        $target = new User($gDb, $gProfileFields);
+        if (!$target->readDataByUuid(admFuncVariableIsValid($_GET, 'user_uuid', 'uuid'))
+            || ImpersonationService::checkTarget($gCurrentUser, $target) !== null) {
+            return;
+        }
+
+        $plugin = PluginRegistry::get(self::PLUGIN_ID);
+        $targetUuid = (string)$target->getValue('usr_uuid');
+        $name = trim($target->getValue('FIRST_NAME', 'database') . ' ' . $target->getValue('LAST_NAME', 'database'));
+
+        $page->addPageFunctionsMenuItem(
+            'menu_item_' . self::PLUGIN_ID . '_start',
+            $gL10n->get('PLG_IMPERSONATE_ACTION', array(SecurityUtils::encodeHTML($name))),
+            '#',
+            'bi-incognito'
+        );
+
+        // messageBox() puts the message into the dialog as HTML, so the name is encoded once for that.
+        $message = $gL10n->get('PLG_IMPERSONATE_CONFIRM', array(SecurityUtils::encodeHTML($name)));
+        $href = 'redirectPost(' . json_encode($plugin->getUrl('start.php')) . ', '
+            . json_encode(array('adm_csrf_token' => $gCurrentSession->getCsrfToken(), 'user_uuid' => $targetUuid)) . ')';
+        $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+
+        $page->addJavascript(
+            '$("#menu_item_' . self::PLUGIN_ID . '_start")
+                .attr("href", "javascript:void(0);")
+                .addClass("admidio-messagebox")
+                .attr("data-buttons", "yes-no")
+                .attr("data-message", ' . json_encode($message, $jsonFlags) . ')
+                .attr("data-href", ' . json_encode($href, $jsonFlags) . ');',
+            true
+        );
     }
 
     /**

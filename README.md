@@ -8,7 +8,7 @@ in: the same menu, the same rights, the same lists and profile fields.
 
 ## Installation
 
-As administrator, go to Admidio's plugin manager (Admidio 5.1 or later required!), select "Add plugin" and upload the plugin zip file ''impersonate-1.0.0.zip''.
+As administrator, go to Admidio's plugin manager (Admidio 5.1 or later required!), select "Add plugin" and upload the plugin zip file ''impersonate-1.1.0.zip''.
 <img src="images/00b-impersonate-install.png" alt="Uploading the plugin file in the plugin manager" width="400">
 <img src="images/00a-impersonate-install.png" alt="Add plugin button in the plugin manager" width="600">
 <img src="images/01-impersonate-plugin-manager.png" alt="Enabling the plugin" width="600">
@@ -17,12 +17,13 @@ As administrator, go to Admidio's plugin manager (Admidio 5.1 or later required!
 
 Once the plugin is installed and enabled in Admidio's plugin manager,
 the contacts list shows little "impersonate" icons for each user. 
+The profile of a user also offers an "Act as ..." button below its title.
 
 <img src="images/04-impersonate-plugin-userlist.png" alt="Impersonate icons in the contacts list" width="600">
 
 <img src="images/05-impersonate-plugin-userlist-ask.png" alt="Impersonate a user" width="400">
 
-Clicking on it makes the administrator assume the 
+Clicking on one of them makes the administrator assume the
 identity of the corresponding user. 
 
 <img src="images/06-impersonate-plugin-impersonating-design.png" alt="Impersonate a user" width="600">

@@ -3,8 +3,9 @@
  ***********************************************************************************************
  * Start acting as another user.
  *
- * Reached from the link in the contacts list, as a POST with the CSRF token of the session, because
- * it changes whose session this is. Every check of the link is repeated here.
+ * Reached from the link in the contacts list or the button on the profile page, as a POST with the
+ * CSRF token of the session, because it changes whose session this is. Every check of the link is
+ * repeated here.
  *
  * Parameters:
  *
