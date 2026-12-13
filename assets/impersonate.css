@@ -1,16 +1,42 @@
 /*
  * Loaded only while an administrator acts as another user, so that every screen of the session
  * looks different and nobody forgets whose account they are in.
+ *
+ * A theme can change the colors by setting these variables, for example in :root:
+ *   --adm-impersonate-navbar-stripe-1      first stripe color of the header bar (#ffc107)
+ *   --adm-impersonate-navbar-stripe-2      second stripe color of the header bar (#ffda6a)
+ *   --adm-impersonate-accent               right edge of the sidebar and border of the banner (#ffc107)
+ *   --adm-impersonate-sidebar-bg           background of the sidebar (#fff3cd)
+ *   --adm-impersonate-sidebar-color        text of the sidebar menu items (#212529)
+ *   --adm-impersonate-sidebar-hover-color  text of a sidebar menu item under the mouse (#000000)
+ *   --adm-impersonate-sidebar-hover-bg     background of a sidebar menu item under the mouse (#ffe69c)
+ * They only take effect while this file is loaded, so a theme needs no selector of its own for the
+ * impersonation. The defaults are fallbacks of var() and not set here, so that the theme's values
+ * win whatever order the style sheets are loaded in.
  */
 #adm_main_navbar {
-    background: repeating-linear-gradient(135deg, #ffc107 0, #ffc107 18px, #ffda6a 18px, #ffda6a 36px) !important;
+    background: repeating-linear-gradient(135deg,
+        var(--adm-impersonate-navbar-stripe-1, #ffc107) 0,
+        var(--adm-impersonate-navbar-stripe-1, #ffc107) 18px,
+        var(--adm-impersonate-navbar-stripe-2, #ffda6a) 18px,
+        var(--adm-impersonate-navbar-stripe-2, #ffda6a) 36px) !important;
 }
 
 #adm_sidebar {
-    background-color: #fff3cd !important;
-    box-shadow: inset -4px 0 0 #ffc107;
+    background-color: var(--adm-impersonate-sidebar-bg, #fff3cd) !important;
+    box-shadow: inset -4px 0 0 var(--adm-impersonate-accent, #ffc107);
+}
+
+/* The theme's link colors are made for its own sidebar background, which is replaced above. */
+#adm_sidebar .admidio-menu-list a {
+    color: var(--adm-impersonate-sidebar-color, #212529) !important;
+}
+
+#adm_sidebar .admidio-menu-list a:hover {
+    color: var(--adm-impersonate-sidebar-hover-color, #000000) !important;
+    background-color: var(--adm-impersonate-sidebar-hover-bg, #ffe69c) !important;
 }
 
 #adm_plg_impersonate_banner {
-    border: 2px solid #ffc107;
+    border: 2px solid var(--adm-impersonate-accent, #ffc107);
 }

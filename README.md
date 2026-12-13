@@ -79,6 +79,31 @@ account — an administrator can do all of that without acting as the user as we
 | Time limit in minutes | 30 | Counted from the start. When it has passed, the administrator is returned to their own account. |
 | Notify the user | off | Sends the user an email when an administrator starts acting as them. |
 
+## Colors
+
+While an administrator acts as a user, the header bar is striped yellow and the sidebar turns light
+yellow with dark menu text. A theme can change these colors by setting CSS variables, for example in
+its own style sheet:
+
+```css
+:root {
+    --adm-impersonate-sidebar-color: #263340;
+}
+```
+
+| Variable | Used for | Default |
+| --- | --- | --- |
+| `--adm-impersonate-navbar-stripe-1` | First stripe color of the header bar | `#ffc107` |
+| `--adm-impersonate-navbar-stripe-2` | Second stripe color of the header bar | `#ffda6a` |
+| `--adm-impersonate-accent` | Right edge of the sidebar and border of the banner | `#ffc107` |
+| `--adm-impersonate-sidebar-bg` | Background of the sidebar | `#fff3cd` |
+| `--adm-impersonate-sidebar-color` | Text of the sidebar menu items | `#212529` |
+| `--adm-impersonate-sidebar-hover-color` | Text of a sidebar menu item under the mouse | `#000000` |
+| `--adm-impersonate-sidebar-hover-bg` | Background of a sidebar menu item under the mouse | `#ffe69c` |
+
+The variables only take effect while the plugin's style sheet is loaded, which is only the case
+during an impersonation, so the theme needs no selector of its own for it.
+
 ## How it works
 
 Admidio knows who is logged in from one value, `ses_usr_id` of the session. Acting as a user writes
